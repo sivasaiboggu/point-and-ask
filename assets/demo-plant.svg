@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="480" viewBox="0 0 640 480">
+  <rect width="640" height="480" fill="#EDF3EC"/>
+  <rect x="0" y="380" width="640" height="100" fill="#D8E4DA"/>
+  <path d="M260 380 L380 380 L360 470 L280 470 Z" fill="#B4552D"/>
+  <path d="M320 380 C300 300 260 260 190 240 C250 230 300 260 320 300 C340 260 390 230 450 240 C380 260 340 300 320 380 Z" fill="#2E7D4F"/>
+  <path d="M320 380 C310 320 280 280 230 260" stroke="#1F5C38" stroke-width="4" fill="none"/>
+  <path d="M320 380 C330 320 360 280 410 260" stroke="#1F5C38" stroke-width="4" fill="none"/>
+  <circle cx="250" cy="300" r="14" fill="#C9A227"/>
+  <circle cx="395" cy="305" r="11" fill="#C9A227"/>
+  <ellipse cx="320" cy="392" rx="120" ry="10" fill="#7A9B7E" opacity="0.6"/>
+  <text x="24" y="32" font-family="monospace" font-size="18" fill="#5B6B68">demo sample — potted plant</text>
+</svg>

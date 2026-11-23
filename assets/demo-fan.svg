@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="480" viewBox="0 0 640 480">
+  <rect width="640" height="480" fill="#E8EFEA"/>
+  <rect x="0" y="0" width="640" height="60" fill="#D8E4DA"/>
+  <rect x="296" y="60" width="48" height="120" fill="#8A7B63"/>
+  <g fill="#3E5C50">
+    <ellipse cx="320" cy="205" rx="38" ry="95"/>
+    <ellipse cx="320" cy="395" rx="38" ry="95"/>
+    <ellipse cx="225" cy="300" rx="95" ry="38"/>
+    <ellipse cx="415" cy="300" rx="95" ry="38"/>
+  </g>
+  <circle cx="320" cy="300" r="26" fill="#0F766E"/>
+  <circle cx="320" cy="300" r="10" fill="#FAFAF7"/>
+  <rect x="308" y="326" width="24" height="60" fill="#8A7B63"/>
+  <text x="24" y="40" font-family="monospace" font-size="18" fill="#5B6B68">demo sample — ceiling fan</text>
+</svg>

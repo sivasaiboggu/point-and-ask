@@ -1,0 +1,1 @@
+{"description":"Point your phone at anything, ask in plain words, and hear a short spoken answer.","name":"point-and-ask","private":true,"scripts":{"test":"node --test tests/logic.test.js"},"type":"module","version":"1.0.0"}
