@@ -16,7 +16,7 @@ vm.runInContext(fs.readFileSync(path.join(root, "..", "demo-data.js"), "utf8"), 
 const {
   MODELS, DEFAULT_MODEL, buildPrompt, buildGeminiPayload, parseGeminiAnswer,
   describeGeminiError, detectSafety, confidenceLine, validateSettings,
-  askToMarkdown, fitSize,
+  askToMarkdown, fitSize, canAskLive, pruneHistory,
 } = sandbox.PA_LOGIC;
 const { DEMO_OBJECTS } = { DEMO_OBJECTS: sandbox.PA_DEMO };
 
@@ -145,4 +145,27 @@ test("demo fan answer is caution, never tells the user to open mains wiring", ()
   const fan = DEMO_OBJECTS.find((d) => d.id === "fan");
   assert.equal(fan.answer.safety, "caution");
   assert.match(fan.answer.spokenAnswer, /electrician/);
+});
+
+
+test("canAskLive: demo photo is blocked with a plain message, real photo passes", () => {
+  assert.equal(canAskLive(null).ok, false);
+  const demo = canAskLive({ dataUrl: "x.svg", mimeType: "image/svg+xml", base64: "", demo: true });
+  assert.equal(demo.ok, false);
+  assert.match(demo.error, /demo photo/i);
+  assert.equal(canAskLive({ dataUrl: "data:image/jpeg;base64,AAA", mimeType: "image/jpeg", base64: "AAA" }).ok, true);
+  assert.equal(canAskLive({ base64: "" }).ok, false);
+});
+
+test("pruneHistory: oversized history drops photos first, keeps the newest ask", () => {
+  const big = "x".repeat(100000);
+  const history = Array.from({ length: 5 }, (_, i) => ({
+    id: "a" + i, question: "q" + i, imageDataUrl: "data:image/jpeg;base64," + big,
+    answer: { whatItSees: "s", spokenAnswer: "a", steps: [], safety: "ok", confidence: "high" },
+  }));
+  const pruned = pruneHistory(history, 150000);
+  assert.ok(JSON.stringify(pruned).length <= 150000);
+  assert.equal(pruned[0].question, "q0");
+  assert.ok(pruned[0].imageDataUrl.length > 0, "newest photo survives");
+  assert.equal(pruned.filter((h) => h.imageDataUrl).length, 1);
 });

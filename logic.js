@@ -113,6 +113,32 @@ function fitSize(w, h, maxSide = 1024) {
   return [Math.round(w * s), Math.round(h * s)];
 }
 
-globalThis.PA_LOGIC = { MODELS, DEFAULT_MODEL, LANGUAGES, DANGER_WORDS, detectSafety, buildPrompt, ANSWER_SCHEMA, buildGeminiPayload, parseGeminiAnswer, describeGeminiError, confidenceLine, validateSettings, askToMarkdown, fitSize };
+// Can this photo be sent to Gemini? Demo photos are SVG samples with no
+// image bytes (base64 is empty) — sending one would only produce a 400 from
+// Gemini, so the app must say so instead of asking.
+function canAskLive(photo) {
+  if (!photo) return { ok: false, error: "Take or upload a photo first — the answer needs something to look at." };
+  if (photo.demo) return { ok: false, error: "This is a demo photo — a sample, not a real picture. Take or upload a real photo to ask live." };
+  if (!photo.base64) return { ok: false, error: "This photo has no image data to send. Take or upload a photo and try again." };
+  return { ok: true };
+}
+
+// History is stored in localStorage, which is small (~5 MB) and throws when
+// full — a throw in the middle of asking used to swallow the answer entirely.
+// pruneHistory returns a storable copy: it drops the photo from every record
+// except the newest first, then drops whole old records, until the JSON fits.
+function pruneHistory(history, maxBytes) {
+  const limit = maxBytes || 2500000;
+  let copy = (history || []).map((h) => ({ ...h }));
+  const size = () => JSON.stringify(copy).length;
+  for (let i = copy.length - 1; i > 0 && size() > limit; i--) {
+    if (copy[i].imageDataUrl) copy[i] = { ...copy[i], imageDataUrl: "" };
+  }
+  while (copy.length > 1 && size() > limit) copy.pop();
+  if (size() > limit && copy.length) copy[0] = { ...copy[0], imageDataUrl: "" };
+  return copy;
+}
+
+globalThis.PA_LOGIC = { MODELS, DEFAULT_MODEL, LANGUAGES, DANGER_WORDS, detectSafety, buildPrompt, ANSWER_SCHEMA, buildGeminiPayload, parseGeminiAnswer, describeGeminiError, confidenceLine, validateSettings, askToMarkdown, fitSize, canAskLive, pruneHistory };
 
 })();

@@ -1,4 +1,4 @@
-const { buildGeminiPayload, parseGeminiAnswer, describeGeminiError, detectSafety, confidenceLine, validateSettings, askToMarkdown, fitSize, LANGUAGES, DEFAULT_MODEL } = window.PA_LOGIC;
+const { buildGeminiPayload, parseGeminiAnswer, describeGeminiError, detectSafety, confidenceLine, validateSettings, askToMarkdown, fitSize, canAskLive, pruneHistory, LANGUAGES, DEFAULT_MODEL } = window.PA_LOGIC;
 const DEMO_OBJECTS = window.PA_DEMO;
 
 const $ = (id) => document.getElementById(id);
@@ -14,7 +14,14 @@ function loadHistory() {
   try { const h = JSON.parse(localStorage.getItem(HISTORY_KEY) || "[]"); return Array.isArray(h) ? h : []; }
   catch { return []; }
 }
-function saveHistory(h) { localStorage.setItem(HISTORY_KEY, JSON.stringify(h)); }
+function saveHistory(h) {
+  // localStorage throws when full; never let saving history break the ask.
+  try { localStorage.setItem(HISTORY_KEY, JSON.stringify(h)); }
+  catch {
+    try { localStorage.setItem(HISTORY_KEY, JSON.stringify(pruneHistory(h))); }
+    catch { /* history stays in memory for this session; the answer still shows */ }
+  }
+}
 
 let settings = loadSettings();
 let stream = null;
@@ -135,7 +142,8 @@ $("question").addEventListener("keydown", (e) => { if (e.key === "Enter") ask();
 async function ask() {
   hideError(); stopSpeaking();
   const question = $("question").value.trim();
-  if (!photo) { showError("Take or upload a photo first — the answer needs something to look at."); return; }
+  const photoCheck = canAskLive(photo);
+  if (!photoCheck.ok) { showError(photoCheck.error); return; }
   if (!question) { showError("Ask a question about the photo first."); $("question").focus(); return; }
   if (!settings.apiKey) { $("nokey").classList.remove("hidden"); $("nokey").scrollIntoView({ behavior: "smooth", block: "nearest" }); return; }
   $("nokey").classList.add("hidden");
@@ -215,7 +223,7 @@ DEMO_OBJECTS.forEach((d) => {
   b.innerHTML = `<img src="${d.image}" alt="Sample photo: ${escapeHtml(d.title)}"><span>${escapeHtml(d.title)}</span><small>“${escapeHtml(d.question)}”</small>`;
   b.addEventListener("click", () => {
     stopSpeaking();
-    photo = { dataUrl: d.image, mimeType: "image/svg+xml", base64: "" };
+    photo = { dataUrl: d.image, mimeType: "image/svg+xml", base64: "", demo: true };
     $("preview").src = d.image; $("preview").classList.remove("hidden");
     $("vf-empty").classList.add("hidden"); $("video").classList.add("hidden");
     $("btn-retake").classList.remove("hidden");
