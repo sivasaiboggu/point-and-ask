@@ -4,13 +4,13 @@ Point your phone at anything, ask in plain words, and hear a short spoken answer
 
 ## How it works
 
-1. **Point** — start the camera and take one still photo, or upload a photo.
-2. **Ask** — type a question, or ask by voice (Chrome/Android).
-3. **Hear** — Gemini looks at the photo and answers in short spoken sentences, with 3–5 safe checks. The answer is read out loud; you can replay it, copy it, or save it to History.
+1. **Point.** Start the camera and take one still photo, or upload a photo.
+2. **Ask.** Type a question, or ask by voice (Chrome/Android).
+3. **Hear.** Gemini looks at the photo and answers in short spoken sentences, with 3 to 5 safe checks. The answer is read out loud; you can replay it, copy it, or save it to History.
 
 ## Try it with no key
 
-Open `index.html` (or the GitHub Pages site) and tap any of the three **demo objects** — ceiling fan, potted plant, Telugu menu. Each has a saved sample answer, labelled **DEMO — sample answer**. The whole flow works with no API key and no network to Google.
+Open `index.html` (or the GitHub Pages site) and tap any of the three **demo objects**: ceiling fan, potted plant, Telugu menu. Each has a saved sample answer, labelled **DEMO, sample answer**. The whole flow works with no API key and no network to Google.
 
 ## Live answers (needs a free key)
 
@@ -18,10 +18,10 @@ Open `index.html` (or the GitHub Pages site) and tap any of the three **demo obj
 2. Open **Settings**, paste the key, pick a model, save.
 3. Take or upload a photo, ask, and the app calls Gemini directly from your browser.
 
-- Default model: `gemini-2.5-flash` (verified 23 Nov 2026 on Google's AI for Developers models page). `gemini-2.5-flash-lite` and `gemini-3.8-flash` are offered as options.
+- Default model: `gemini-3.8-flash`, as set in `logic.js` (verified 29 Nov 2026 on Google's AI for Developers models page). `gemini-3.6-flash` and `gemini-3.5-flash-lite` are offered as options.
 - Your key is stored in `localStorage` only. It is sent to Google's Gemini API and nowhere else.
 - One still frame per ask, resized to max 1024px JPEG, so each ask costs one small request.
-- If Gemini rate-limits you (429), the app says so plainly and keeps your photo and question — it never invents an answer.
+- If Gemini rate-limits you (429), the app says so plainly and keeps your photo and question. It never invents an answer.
 
 ## Languages
 
@@ -29,8 +29,8 @@ English, Hindi, Telugu. The answer language, the spoken voice and the prompt all
 
 ## Safety
 
-- Every answer carries **"AI guess — verify before acting."**
-- If the photo or question involves mains electricity, gas, sparking, smoking, a burning smell or a damaged battery, the answer is **stop** — no repair steps, just "Stop. Do not touch it. Call a qualified technician." A client-side check enforces this even if the model does not.
+- Every answer carries **"AI guess, verify before acting."**
+- If the photo or question involves mains electricity, gas, sparking, smoking, a burning smell or a damaged battery, the answer is **stop**: no repair steps, just "Stop. Do not touch it. Call a qualified technician." A client-side check enforces this even if the model does not.
 - Identification is approximate. Answers can be wrong.
 
 ## History
@@ -54,7 +54,7 @@ Camera access needs a secure context (localhost or HTTPS). Upload-a-photo works 
 npm test
 ```
 
-16 checks, 0 failures. They cover the Gemini payload and response parsing, the safety detector, error messages, settings validation, image sizing, Markdown export, and the demo data.
+18 checks, 0 failures. They cover the Gemini payload and response parsing, the safety detector, error messages, settings validation, image sizing, Markdown export, and the demo data.
 
 ## Screenshots
 
@@ -62,20 +62,20 @@ In `screenshots/`: `desktop-1280.png` (1280px, zero horizontal overflow), `mobil
 
 ## Design
 
-Deep teal `#0F766E` + IBM Plex Sans, on warm off-white paper. The signature is the viewfinder — four teal corner marks repeated on the capture screen, the photo preview and the answer card. References: Mobbin (camera flows), Linear (quiet, one-accent cards), Raycast (plain command-style ask field). No gradients, no glows, no cliché copy.
+Deep teal `#0F766E` plus IBM Plex Sans, on warm off-white paper. The signature is the viewfinder: four teal corner marks repeated on the capture screen, the photo preview and the answer card. References: Mobbin (camera flows), Linear (quiet, one-accent cards), Raycast (plain command-style ask field). No gradients, no glows, no cliché copy.
 
 ## Stack
 
-Plain HTML/CSS/JS, no framework, no build step. The original plan called for Next.js, but a server adds nothing here: the user pastes their own key in Settings, so the app calls the Gemini REST endpoint directly with `fetch`. That keeps it deployable as a static GitHub Pages site. Verified versions (23 Nov 2026): model `gemini-2.5-flash`; official JS SDK `@google/genai` 3.6.1 (not bundled — the app uses the REST endpoint, the SDK version is recorded in `PLAN.md` for a future Next.js variant).
+Plain HTML/CSS/JS, no framework, no build step. The original plan called for Next.js, but a server adds nothing here: the user pastes their own key in Settings, so the app calls the Gemini REST endpoint directly with `fetch`. That keeps it deployable as a static GitHub Pages site. The official JS SDK is not bundled; the app uses the REST endpoint, and the SDK option is recorded in `PLAN.md` for a future Next.js variant.
 
 ## Honest limits
 
 - Live answers need a Gemini API key and internet. Nothing runs on-device.
 - Speech recognition is Chrome/Android-dependent and needs internet; typing always works.
 - Free-tier Gemini is rate-limited; 429 errors are shown, not hidden.
-- The three demo photos are simple drawn illustrations, labelled as samples — they stand in for real photos so the demo runs anywhere.
+- The three demo photos are simple drawn illustrations, labelled as samples. They stand in for real photos so the demo runs anywhere.
 - Speech synthesis voices depend on the device; the Telugu/Hindi voice quality varies by device.
 
 ## License
 
-MIT — see `LICENSE`.
+MIT. See `LICENSE`.
