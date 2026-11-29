@@ -21,13 +21,13 @@ One photo, one question, one spoken answer. If the app cannot see it clearly or 
 ## 5. Feature set (v1, SaaS level)
 1. **Capture:** live camera via `getUserMedia` (rear camera preferred), still-frame capture (one frame, not video — cheaper, faster, fewer quota hits), upload-a-photo fallback, retake.
 2. **Ask:** typed question (always works) + voice input via Web Speech `SpeechRecognition` (Chrome/Android; honest fallback message where unsupported) + quick-question chips ("What's wrong with this?", "Is this safe to touch?", "What does this say?").
-3. **Answer (live, needs key):** Gemini `gemini-2.5-flash` (verified 23 Nov 2026, Google AI for Developers models page; free tier) via the REST `generateContent` endpoint with the photo as inline base64 + a strict prompt. Returns structured JSON: `whatItSees`, `spokenAnswer` (2–4 short sentences, spoken style), `steps` (3–5 safe checks), `safety` (`ok` | `caution` | `stop`), `confidence` (`high` | `medium` | `low`).
+3. **Answer (live, needs key):** Gemini `gemini-3.8-flash` (verified 29 Nov 2026, Google AI for Developers models page; free tier) via the REST `generateContent` endpoint with the photo as inline base64 + a strict prompt. Returns structured JSON: `whatItSees`, `spokenAnswer` (2–4 short sentences, spoken style), `steps` (3–5 safe checks), `safety` (`ok` | `caution` | `stop`), `confidence` (`high` | `medium` | `low`).
 4. **Spoken answer:** `speechSynthesis` reads the spoken answer; play / pause / stop, rate control, auto-play toggle. Language follows the answer language.
 5. **Languages:** English, Hindi, Telugu. The prompt, the spoken voice and the UI labels follow the choice. Only languages the team can verify are offered.
 6. **Safety guardrails (non-negotiable):** if the photo/question involves mains electricity, gas, sparking, smoking, burning smell, or a damaged battery, the answer is `stop` — no repair steps, just "Stop. Do not touch it. Call a qualified technician." A visible "AI guess — verify before acting" note sits on every answer.
 7. **History:** every ask saved to `localStorage` (photo thumbnail as small JPEG data URL, question, answer, safety, time). Search by text, open an old ask, delete one, clear all. Export one ask as plain text (copy to clipboard).
 8. **Demo mode (no key needed):** three seeded demo objects — ceiling fan (humming, not spinning), overwatered plant, restaurant menu in Telugu — each with a real sample image drawn in-app and a cached answer, labelled **DEMO — sample answer** in the UI. Demo mode never pretends to be a live Gemini call.
-9. **Settings:** Gemini API key field (stored in `localStorage` only, never sent anywhere except Google's API, show/hide, clear), model picker (`gemini-2.5-flash` default, `gemini-2.5-flash-lite`, `gemini-3.8-flash`), voice rate, auto-read toggle, language. A "How to get a free key" link to Google AI Studio.
+9. **Settings:** Gemini API key field (stored in `localStorage` only, never sent anywhere except Google's API, show/hide, clear), model picker (`gemini-3.8-flash` default, `gemini-3.6-flash`, `gemini-3.5-flash-lite`), voice rate, auto-read toggle, language. A "How to get a free key" link to Google AI Studio.
 10. **Honest states everywhere:** no key → the Ask button explains a key is needed and offers Demo mode; camera denied → upload fallback; speech recognition unsupported → typed field is the path; Gemini 429 / network error → plain error with retry, never a fabricated answer; low confidence → the answer says so.
 11. **Share/export:** copy answer text, copy the whole ask as Markdown.
 12. **Accessibility:** big tap targets (min 44px), keyboard flow (Tab to capture, Enter to ask), `aria-live` for the answer, focus-visible outlines, AA contrast (teal on white 5.9:1, ink on paper 15+:1).
@@ -68,8 +68,8 @@ Live camera, bad light, or a Gemini 429 on stage. Fallback: the three seeded dem
 - Identification is approximate; answers can be wrong — verify before acting, especially on anything electrical, gas or medical.
 - Free-tier Gemini is rate-limited; 429s are shown, not hidden.
 
-## 12. Tech verification (23 Nov 2026)
-- Model: `gemini-2.5-flash` — Google AI for Developers models page lists it as the best price-performance model, endpoint `gemini-2.5-flash`. `gemini-3.8-flash` also listed as stable; offered as an option.
+## 12. Tech verification (29 Nov 2026)
+- Model: `gemini-3.8-flash` — Google AI for Developers models page lists it as the stable Flash model. `gemini-3.6-flash` and `gemini-3.5-flash-lite` are also listed as stable; offered as options. `gemini-2.5-flash` is deprecated and routes to `gemini-3.5-flash-lite` from 1 Dec 2026, so it was removed from the picker and the model list.
 - SDK: `@google/genai` latest stable 3.6.1 (published 18 Nov 2026, npm). **Not used in the shipped app:** the app calls the REST endpoint directly with `fetch`, so there is no build step and the page runs from `file://` or GitHub Pages. The SDK version is recorded here for the Next.js/Vercel variant.
 - Stack decision: plain HTML/CSS/JS single page (no framework, no build) — the plan's Next.js route handler exists only to hide a key; here the user pastes their own key in Settings, so a server adds nothing and would block a static Pages deploy. All logic is client-side and testable with Node.
 

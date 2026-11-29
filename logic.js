@@ -1,7 +1,7 @@
 (function(){
 // Pure logic for Point-and-Ask — no DOM, no network. Tested by tests/logic.test.js
-const MODELS = ["gemini-2.5-flash", "gemini-2.5-flash-lite", "gemini-3.8-flash"];
-const DEFAULT_MODEL = "gemini-2.5-flash";
+const MODELS = ["gemini-3.8-flash", "gemini-3.6-flash", "gemini-3.5-flash-lite"];
+const DEFAULT_MODEL = "gemini-3.8-flash";
 const LANGUAGES = [
   { code: "en", label: "English", speech: "en-IN", promptName: "English" },
   { code: "hi", label: "हिन्दी", speech: "hi-IN", promptName: "Hindi" },
@@ -78,7 +78,7 @@ function describeGeminiError(status, bodyText = "") {
   if (status === 429) return "Gemini is rate-limited right now (429). Wait a minute and try again — your photo and question are still here.";
   if (status === 400) return "Gemini rejected the request (400). The photo may be too large, or the key may be wrong. Check Settings and try a smaller photo.";
   if (status === 401 || status === 403) return "Gemini did not accept the API key (HTTP " + status + "). Check the key in Settings — it comes from Google AI Studio and is free.";
-  if (status === 404) return "Gemini could not find that model (404). Try gemini-2.5-flash in Settings.";
+  if (status === 404) return "Gemini could not find that model (404). Try gemini-3.8-flash in Settings.";
   return "Gemini returned an error (HTTP " + status + "). " + (bodyText ? bodyText.slice(0, 120) : "Try again in a moment.");
 }
 

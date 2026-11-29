@@ -29,10 +29,13 @@ const SAMPLE_GEMINI = JSON.stringify({
   }) }] } }],
 });
 
-test("default model is gemini-2.5-flash and is in the model list", () => {
-  assert.equal(DEFAULT_MODEL, "gemini-2.5-flash");
-  assert.ok(MODELS.includes("gemini-2.5-flash"));
-  assert.ok(MODELS.includes("gemini-2.5-flash-lite"));
+test("default model is gemini-3.8-flash and is in the model list", () => {
+  assert.equal(DEFAULT_MODEL, "gemini-3.8-flash");
+  assert.ok(MODELS.includes("gemini-3.8-flash"));
+  assert.ok(MODELS.includes("gemini-3.6-flash"));
+  assert.ok(MODELS.includes("gemini-3.5-flash-lite"));
+  assert.ok(!MODELS.includes("gemini-2.5-flash"), "deprecated 2.5-flash must not be offered");
+  assert.ok(!MODELS.includes("gemini-2.0-flash"), "shut down 2.0-flash must not be offered");
 });
 
 test("buildPrompt includes the question and the chosen language", () => {
@@ -47,8 +50,8 @@ test("buildPrompt falls back to English for an unknown language", () => {
 });
 
 test("buildGeminiPayload targets the right model and sends image + prompt", () => {
-  const { url, body } = buildGeminiPayload({ imageBase64: "abc", mimeType: "image/jpeg", question: "What is this?", language: "en", model: "gemini-2.5-flash" });
-  assert.ok(url.includes("gemini-2.5-flash:generateContent"));
+  const { url, body } = buildGeminiPayload({ imageBase64: "abc", mimeType: "image/jpeg", question: "What is this?", language: "en", model: "gemini-3.8-flash" });
+  assert.ok(url.includes("gemini-3.8-flash:generateContent"));
   assert.equal(body.contents[0].parts[0].inlineData.data, "abc");
   assert.equal(body.contents[0].parts[0].inlineData.mimeType, "image/jpeg");
   assert.equal(body.generationConfig.responseMimeType, "application/json");
@@ -100,7 +103,7 @@ test("confidenceLine says something different per level", () => {
 });
 
 test("validateSettings keeps good values and repairs bad ones", () => {
-  const v = validateSettings({ apiKey: "  key123 ", model: "gemini-2.5-flash", language: "hi", voiceRate: "1.25", autoRead: false });
+  const v = validateSettings({ apiKey: "  key123 ", model: "gemini-3.8-flash", language: "hi", voiceRate: "1.25", autoRead: false });
   assert.equal(v.apiKey, "key123");
   assert.equal(v.language, "hi");
   assert.equal(v.voiceRate, 1.25);
@@ -110,6 +113,9 @@ test("validateSettings keeps good values and repairs bad ones", () => {
   assert.equal(bad.language, "en");
   assert.equal(bad.voiceRate, 1);
   assert.equal(bad.apiKey, "");
+  // A stored model that Google has since retired also falls back to default.
+  assert.equal(validateSettings({ model: "gemini-2.5-flash" }).model, DEFAULT_MODEL);
+  assert.equal(validateSettings({ model: "gemini-2.0-flash" }).model, DEFAULT_MODEL);
 });
 
 test("askToMarkdown contains question, answer, steps and the honesty note", () => {
